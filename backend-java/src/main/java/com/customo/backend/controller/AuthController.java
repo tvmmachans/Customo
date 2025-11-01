@@ -4,6 +4,8 @@ import com.customo.backend.dto.*;
 import com.customo.backend.entity.User;
 import com.customo.backend.service.AuthService;
 import com.customo.backend.util.JwtUtil;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,9 +34,18 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody RegisterRequest req) {
+    public ResponseEntity<?> register(@RequestBody RegisterRequest req, HttpServletResponse response) {
         try {
             AuthResponse resp = authService.register(req);
+
+            // Set HttpOnly cookie for refresh token
+            Cookie refreshCookie = new Cookie("refreshToken", resp.refreshToken);
+            refreshCookie.setHttpOnly(true);
+            refreshCookie.setSecure(false); // Set to true in production with HTTPS
+            refreshCookie.setPath("/");
+            refreshCookie.setMaxAge(30 * 24 * 60 * 60); // 30 days
+            response.addCookie(refreshCookie);
+
             return ResponseEntity.status(201).body(Map.of("success", true, "data", Map.of("user", resp.user, "token", resp.token)));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
@@ -42,9 +53,18 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody AuthRequest req) {
+    public ResponseEntity<?> login(@RequestBody AuthRequest req, HttpServletResponse response) {
         try {
             AuthResponse resp = authService.login(req);
+
+            // Set HttpOnly cookie for refresh token
+            Cookie refreshCookie = new Cookie("refreshToken", resp.refreshToken);
+            refreshCookie.setHttpOnly(true);
+            refreshCookie.setSecure(false); // Set to true in production with HTTPS
+            refreshCookie.setPath("/");
+            refreshCookie.setMaxAge(30 * 24 * 60 * 60); // 30 days
+            response.addCookie(refreshCookie);
+
             return ResponseEntity.ok(Map.of("success", true, "data", Map.of("user", resp.user, "token", resp.token)));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(401).body(Map.of("success", false, "message", e.getMessage()));
@@ -90,6 +110,53 @@ public class AuthController {
             String userId = jwtUtil.getUserIdFromToken(token);
             authService.changePassword(userId, req);
             return ResponseEntity.ok(Map.of("success", true, "message", "Password changed successfully"));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(400).body(Map.of("success", false, "message", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("success", false, "message", "Internal server error"));
+        }
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<?> refresh(@CookieValue(value = "refreshToken", required = false) String refreshTokenValue, HttpServletResponse response) {
+        try {
+            if (refreshTokenValue == null) return ResponseEntity.status(401).body(Map.of("success", false, "message", "No refresh token provided"));
+
+            AuthResponse resp = authService.refreshToken(refreshTokenValue);
+
+            // Update HttpOnly cookie with new refresh token
+            Cookie refreshCookie = new Cookie("refreshToken", resp.refreshToken);
+            refreshCookie.setHttpOnly(true);
+            refreshCookie.setSecure(false); // Set to true in production with HTTPS
+            refreshCookie.setPath("/");
+            refreshCookie.setMaxAge(30 * 24 * 60 * 60); // 30 days
+            response.addCookie(refreshCookie);
+
+            return ResponseEntity.ok(Map.of("success", true, "data", Map.of("user", resp.user, "token", resp.token)));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("success", false, "message", "Internal server error"));
+        }
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<?> logout(@RequestHeader(value = "Authorization", required = false) String auth, HttpServletResponse response) {
+        try {
+            if (auth == null || !auth.startsWith("Bearer ")) return ResponseEntity.status(401).body(Map.of("success", false, "message", "No token provided"));
+            String token = auth.replace("Bearer ", "");
+            String userId = jwtUtil.getUserIdFromToken(token);
+            authService.logoutAllSessions(userId);
+
+            // Clear refresh token cookie
+            Cookie refreshCookie = new Cookie("refreshToken", "");
+            refreshCookie.setHttpOnly(true);
+            refreshCookie.setSecure(false);
+            refreshCookie.setPath("/");
+            refreshCookie.setMaxAge(0); // Expire immediately
+            response.addCookie(refreshCookie);
+
+            return ResponseEntity.ok(Map.of("success", true, "message", "Logged out successfully"));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(400).body(Map.of("success", false, "message", e.getMessage()));
         } catch (Exception e) {

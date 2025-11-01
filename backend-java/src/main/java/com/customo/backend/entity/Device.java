@@ -38,6 +38,9 @@ public class Device {
     @Size(max = 1000, message = "Tasks must not exceed 1000 characters")
     private String tasks;
 
+    @Size(max = 50, message = "Firmware version must not exceed 50 characters")
+    private String firmwareVersion;
+
     private boolean isOnline = true;
     private Instant lastSeen = Instant.now();
     private Instant createdAt = Instant.now();
@@ -79,6 +82,9 @@ public class Device {
 
     public String getTasks() { return tasks; }
     public void setTasks(String tasks) { this.tasks = tasks; }
+
+    public String getFirmwareVersion() { return firmwareVersion; }
+    public void setFirmwareVersion(String firmwareVersion) { this.firmwareVersion = firmwareVersion; }
 
     public boolean isOnline() { return isOnline; }
     public void setOnline(boolean online) { isOnline = online; }

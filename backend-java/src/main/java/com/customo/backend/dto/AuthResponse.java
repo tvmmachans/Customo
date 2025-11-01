@@ -2,6 +2,7 @@ package com.customo.backend.dto;
 
 public class AuthResponse {
     public String token;
+    public String refreshToken;
     public UserDTO user;
 
     public static class UserDTO {

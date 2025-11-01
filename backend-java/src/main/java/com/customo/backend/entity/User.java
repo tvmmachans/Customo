@@ -2,6 +2,8 @@ package com.customo.backend.entity;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "users")
@@ -19,10 +21,17 @@ public class User {
     private String lastName;
     private String phone;
     private String company;
-    private String role = "CUSTOMER";
     private boolean isActive = true;
     private Instant createdAt = Instant.now();
     private Instant updatedAt = Instant.now();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "user_roles",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
+    private Set<Role> roles = new HashSet<>();
 
     // getters and setters
     public String getId() { return id; }
@@ -39,12 +48,17 @@ public class User {
     public void setPhone(String phone) { this.phone = phone; }
     public String getCompany() { return company; }
     public void setCompany(String company) { this.company = company; }
-    public String getRole() { return role; }
-    public void setRole(String role) { this.role = role; }
+    public Set<Role> getRoles() { return roles; }
+    public void setRoles(Set<Role> roles) { this.roles = roles; }
     public boolean isActive() { return isActive; }
     public void setActive(boolean active) { isActive = active; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
+
+    // Helper method to get the first role (for backward compatibility)
+    public String getRole() {
+        return roles.isEmpty() ? null : roles.iterator().next().getName();
+    }
 }

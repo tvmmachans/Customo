@@ -1,44 +1,18 @@
-# Implementation Plan for Customo Features
+# TODO: Comprehensive Project Enhancement - Security Improvements
 
-## 1. Backend Integration: Deploy Java Spring Boot API with PostgreSQL
-- [x] Add PostgreSQL driver to pom.xml
-- [x] Verify application-prod.properties for PostgreSQL config
-- [x] Update docker-compose.yml if needed for PostgreSQL
+## Completed: Fix JWT Auth and Security Enhancements
 
-## 2. Authentication Guards: Add route protection for private pages
-- [x] Create JwtAuthenticationFilter class
-- [x] Update SecurityConfig.java to include JWT filter and role-based access
-- [x] Add admin role checks in controllers
+### Completed Steps:
+- [x] Update JwtUtil.java: Change access token expiry to 15 minutes, add iss, aud claims, validate alg, iss, aud, expiry, signature.
+- [x] Update application.properties: Add jwt.access.expiration=900000 (15 min), jwt.refresh.expiration=2592000000 (30 days), jwt.issuer, jwt.audience.
+- [x] Update AuthService.java: Add logoutAllSessions method to revoke all refresh tokens for user.
+- [x] Update AuthController.java: Add /logout endpoint to call logoutAllSessions, clear cookie.
+- [x] Update SecurityConfig.java: Add rate limiting to auth routes (e.g., 10 requests/min), secure headers (HSTS, CSP, etc.), CORS per environment (dev/prod).
+- [x] Update GlobalExceptionHandler.java: Ensure consistent error responses.
+- [x] Update DTOs: Add @Valid and validation annotations for input sanitization.
+- [x] Update application-prod.properties: Configure HTTPS (server.ssl.*).
 
-## 3. Payment Processing: Implement Stripe integration
-- [x] Add Stripe Java SDK to pom.xml
-- [x] Create PaymentService.java
-- [x] Create PaymentController.java for checkout and webhooks
-
-## 4. Real-time Features: WebSocket connections for device monitoring
-- [x] Add WebSocket starter to pom.xml
-- [x] Create WebSocketConfig.java
-- [x] Create DeviceMonitoringController.java for real-time updates
-
-## 5. Admin Dashboard: Device and order management
-- [x] Create AdminController.java for managing devices and orders
-- [x] Update SecurityConfig for admin routes
-
-## 6. Performance: Bundle analysis and optimization
-- [x] Add caching dependencies (Redis) to pom.xml
-- [x] Configure caching in application properties
-- [x] Update docker-compose for Redis service
-- [ ] Suggest frontend bundle optimizations
-
-## Followup Steps
-- [x] Maven compile successful
-- [x] Application starts successfully on port 8080
-- [x] Database tables created
-- [x] WebSocket broker started
-- [x] Security filters configured
-- [x] Test API endpoints (auth, payments, admin, WebSocket) - Basic auth endpoints working, JWT signature issue needs fixing, protected endpoints return 403 due to JWT validation failure
-- [x] Frontend build successful - Fixed Tailwind config issue, built production assets
-- [x] Nginx configuration updated for Spring Boot backend (port 8080) and WebSocket (/ws/)
-- [ ] Docker deployment (requires Docker installation)
-- [ ] Implement frontend WebSocket client
-- [ ] Implement admin UI in frontend
+### Remaining Optional Tasks:
+- [ ] Test auth flow: login, refresh, logout.
+- [ ] Add unit tests for AuthService.
+- [ ] Update frontend to handle short-lived tokens and auto-refresh.
