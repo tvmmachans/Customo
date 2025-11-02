@@ -80,8 +80,8 @@ const Login = () => {
               </div>
             </div>
 
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in..." : "Sign in"}
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? "Signing in..." : "Sign in"}
             </Button>
             <div className="text-sm text-muted-foreground text-center">
               New here? <a href="/signup" className="text-primary">Create an account</a>

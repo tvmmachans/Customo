@@ -5,14 +5,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/components/ui/use-toast";
+import { useAuth } from "@/contexts/AuthContext";
 
 const SignUp = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { register, isLoading: authLoading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [loading, setLoading] = useState(false);
+  const isLoading = loading || authLoading;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -22,23 +27,26 @@ const SignUp = () => {
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password || !confirm) return;
+    if (!email || !password || !confirm || !firstName || !lastName) return;
     if (password !== confirm) {
       toast({ title: "Passwords do not match", variant: "destructive" });
       return;
     }
     setLoading(true);
     try {
-      // Use real sign-up API
-      const apiClient = (await import("@/lib/api")).default;
-      await apiClient.register({ email, password, name: email.split('@')[0] });
-      toast({ title: "Account created", description: "You can now sign in." });
-      navigate("/login?email=" + encodeURIComponent(email));
+      await register({
+        email,
+        password,
+        firstName,
+        lastName,
+      });
+      toast({ title: "Account created", description: "Welcome! You are now signed in." });
+      navigate("/");
     } catch (err: any) {
-      toast({ 
-        title: "Sign-up failed", 
-        description: err?.message ?? "Failed to create account", 
-        variant: "destructive" 
+      toast({
+        title: "Sign-up failed",
+        description: err?.message ?? "Failed to create account",
+        variant: "destructive"
       });
     } finally {
       setLoading(false);
@@ -54,6 +62,14 @@ const SignUp = () => {
         <CardContent>
           <form onSubmit={onSubmit} className="space-y-4">
             <div className="space-y-2">
+              <Label htmlFor="firstName">First Name</Label>
+              <Input id="firstName" type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="lastName">Last Name</Label>
+              <Input id="lastName" type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
             </div>
@@ -65,8 +81,8 @@ const SignUp = () => {
               <Label htmlFor="confirm">Confirm password</Label>
               <Input id="confirm" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Creating..." : "Create account"}
+            <Button type="submit" className="w-full" disabled={isLoading}>
+              {isLoading ? "Creating..." : "Create account"}
             </Button>
             <div className="text-sm text-muted-foreground text-center">
               Already have an account? <Link to="/login" className="text-primary">Sign in</Link>

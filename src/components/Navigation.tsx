@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth } from "@/contexts/AuthContext";
 import MiniCart from "@/components/MiniCart";
 import { useCart } from "@/contexts/CartContext";
 import { motion } from "framer-motion";
