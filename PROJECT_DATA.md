@@ -2,81 +2,74 @@
 
 ## Table of Contents
 1. [Project Overview](#project-overview)
-2. [Architecture](#architecture)
-3. [Technology Stack](#technology-stack)
-4. [Backend Implementation](#backend-implementation)
-5. [Frontend Implementation](#frontend-implementation)
+2. [Architecture Overview](#architecture-overview)
+3. [Tech Stack](#tech-stack)
+4. [Backend Architecture](#backend-architecture)
+5. [Frontend Architecture](#frontend-architecture)
 6. [Database Schema](#database-schema)
 7. [API Documentation](#api-documentation)
-8. [Security Implementation](#security-implementation)
-9. [Installation & Setup](#installation--setup)
-10. [Configuration](#configuration)
-11. [Usage Guide](#usage-guide)
+8. [Authentication & Security](#authentication--security)
+9. [Core Features & Workflows](#core-features--workflows)
+10. [Installation & Setup](#installation--setup)
+11. [Configuration](#configuration)
 12. [Testing](#testing)
 13. [Deployment](#deployment)
 14. [Contributing](#contributing)
-15. [Troubleshooting](#troubleshooting)
 
 ---
 
 ## Project Overview
 
-Customo RoBo is a comprehensive robotics platform that enables users to design, build, and manage custom robots. The platform provides an end-to-end solution for robotics enthusiasts, professionals, and businesses, featuring custom robot building tools, device management, real-time monitoring, e-commerce functionality, and automated service scheduling.
+Customo RoBo is a comprehensive robotics platform that enables users to design, build, and manage custom robots. The platform provides an end-to-end solution for robotics enthusiasts, engineers, and businesses to create custom robotic systems with integrated device management, real-time monitoring, and e-commerce capabilities.
 
-### Core Features
+### Core Functionality
 - **Custom Robot Building**: Interactive platform for designing and configuring custom robots
-- **Device Management**: Comprehensive device registration, monitoring, and control
-- **Real-time Monitoring**: Live device status tracking with telemetry data
-- **E-commerce Platform**: Complete shopping experience for robotics components
-- **User Authentication**: Secure JWT-based authentication with role-based access
-- **Shopping Cart & Checkout**: Full e-commerce functionality with payment integration
-- **Order Management**: Complete order lifecycle management
-- **Service Automation**: Automated service ticket creation and management
-- **Admin Dashboard**: Administrative controls for product and user management
+- **Device Management**: Real-time monitoring and control of robotic devices
+- **E-commerce Integration**: Complete shopping experience for robotics components
+- **Service Automation**: Automated maintenance scheduling and service management
+- **Real-time Monitoring**: Live device status tracking and telemetry data
+- **User Management**: Comprehensive authentication and profile management
+- **Order Management**: Full order lifecycle from cart to delivery
 
-### Business Logic Flow
-1. **User Registration/Login**: Users register and authenticate using JWT tokens
-2. **Product Browsing**: Users browse products by categories, brands, and search filters
-3. **Cart Management**: Add/remove items, update quantities, persist cart state
-4. **Checkout Process**: Create orders, process payments via Stripe integration
-5. **Device Registration**: Users register their robotic devices for monitoring
-6. **Device Monitoring**: Real-time telemetry data collection and visualization
-7. **Service Requests**: Automated service ticket creation for device maintenance
-8. **Custom Builds**: Design and quote custom robot configurations
+### Business Value
+- Enables rapid prototyping of custom robotics solutions
+- Provides centralized device management for fleets of robots
+- Offers marketplace for robotics components and services
+- Supports both individual makers and enterprise deployments
 
 ---
 
-## Architecture
+## Architecture Overview
 
 ```
 ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   Frontend      │    │   Backend API   │    │   Database      │
+│   Frontend      │    │   Backend       │    │   Database      │
 │   (React)       │◄──►│   (Spring Boot) │◄──►│   (H2/Postgre)  │
 │                 │    │                 │    │                 │
 │ • React 18      │    │ • REST APIs     │    │ • JPA Entities  │
 │ • TypeScript    │    │ • JWT Auth      │    │ • Migrations    │
-│ • Vite          │    │ • Services      │    │ • Flyway        │
-│ • Tailwind CSS  │    │ • Controllers   │    │                 │
+│ • Vite          │    │ • WebSocket     │    │ • Flyway        │
+│ • Tailwind CSS  │    │ • Spring Sec    │    │                 │
 └─────────────────┘    └─────────────────┘    └─────────────────┘
          │                       │                       │
          ▼                       ▼                       ▼
 ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│   WebSocket     │    │   External APIs │    │   File Storage  │
-│   (Real-time)   │    │   (Stripe, etc) │    │   (Cloudinary)  │
+│   Docker        │    │   Nginx         │    │   Redis         │
+│   Containers    │    │   Reverse Proxy │    │   Cache         │
 └─────────────────┘    └─────────────────┘    └─────────────────┘
 ```
 
-### Layered Architecture
-- **Presentation Layer**: React components with TypeScript
-- **Application Layer**: React contexts, hooks, and services
-- **API Layer**: RESTful endpoints with Spring Boot
-- **Service Layer**: Business logic implementation
-- **Data Access Layer**: JPA repositories and entities
-- **Infrastructure Layer**: Database, caching, external services
+### System Components
+- **Frontend**: Single Page Application (SPA) built with React
+- **Backend**: RESTful API server built with Spring Boot
+- **Database**: Relational database with JPA/Hibernate ORM
+- **Cache**: Redis for session management and caching
+- **WebSocket**: Real-time communication for device monitoring
+- **Reverse Proxy**: Nginx for load balancing and static file serving
 
 ---
 
-## Technology Stack
+## Tech Stack
 
 ### Frontend Technologies
 - **React 18**: Modern React with hooks and concurrent features
@@ -93,77 +86,84 @@ Customo RoBo is a comprehensive robotics platform that enables users to design, 
 
 ### Backend Technologies
 - **Spring Boot 3.2.5**: Java web framework
-- **Java 17**: Modern Java features (records, text blocks, etc.)
+- **Java 17**: Modern Java features (records, pattern matching)
 - **Spring Data JPA**: Data persistence layer
 - **Hibernate**: ORM framework
 - **Spring Security**: Authentication and authorization
 - **JWT**: Token-based authentication
-- **H2 Database**: In-memory database for development
-- **PostgreSQL**: Production database
-- **Flyway**: Database migration tool
-- **WebSocket**: Real-time communication
-- **Stripe Java**: Payment processing
-- **Redis**: Caching and session management
+- **Spring WebSocket**: Real-time communication
+- **Flyway**: Database migration management
+- **H2/PostgreSQL**: Database engines
+- **Redis**: Caching and session storage
+- **Stripe**: Payment processing
 
-### Development Tools
-- **Maven**: Build automation
+### DevOps & Tools
 - **Docker**: Containerization
 - **Docker Compose**: Multi-container orchestration
+- **Maven**: Java dependency management
+- **NPM/PNPM**: JavaScript package management
 - **ESLint**: Code linting
 - **Prettier**: Code formatting
 - **Vitest**: Unit testing
-- **JUnit**: Backend testing
+- **GitHub Actions**: CI/CD pipelines
 
 ---
 
-## Backend Implementation
-
-### Core Components
-
-#### 1. Entities (JPA)
-The backend uses JPA entities to represent database tables:
-
-**User Entity** (`User.java`):
-```java
-@Entity
-@Table(name = "users")
-public class User {
-    @Id
-    private String id;
-    @Column(unique = true, nullable = false)
-    private String email;
-    @Column(nullable = false)
-    private String password;
-    private String firstName, lastName, phone, company;
-    private boolean isActive = true;
-    private Instant createdAt, updatedAt;
-
-    @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(name = "user_roles", ...)
-    private Set<Role> roles = new HashSet<>();
-}
-```
-
-**Product Entity** (`Product.java`):
-```java
-@Entity
-@Table(name = "products")
-public class Product {
-    @Id
-| Stripe Java | 24.16.0 | Payment processing |
-
-### Development Tools
-
-- **Build Tools**: Maven, Vite
-- **Testing**: Vitest, JUnit
-- **Code Quality**: ESLint, Prettier, TypeScript strict mode
-- **Containerization**: Docker, Docker Compose
-- **Version Control**: Git
-
-## 🔧 Backend Details
+## Backend Architecture
 
 ### Project Structure
+```
+backend-java/
+├── src/main/java/com/customo/backend/
+│   ├── CustomoApplication.java          # Main application class
+│   ├── config/                          # Configuration classes
+│   │   ├── SecurityConfig.java          # Spring Security setup
+│   │   ├── JwtAuthenticationFilter.java # JWT filter
+│   │   └── WebSocketConfig.java         # WebSocket configuration
+│   ├── controller/                      # REST controllers
+│   │   ├── AuthController.java          # Authentication endpoints
+│   │   ├── ProductController.java       # Product management
+│   │   ├── CartController.java          # Shopping cart
+│   │   ├── DeviceController.java        # Device management
+│   │   ├── PaymentController.java       # Payment processing
+│   │   └── GlobalExceptionHandler.java  # Error handling
+│   ├── service/                         # Business logic
+│   │   ├── AuthService.java             # Authentication logic
+│   │   ├── ProductService.java          # Product operations
+│   │   ├── DeviceService.java           # Device management
+│   │   └── PaymentService.java          # Payment processing
+│   ├── repository/                      # Data access layer
+│   │   ├── UserRepository.java          # User data access
+│   │   ├── ProductRepository.java       # Product data access
+│   │   ├── DeviceRepository.java        # Device data access
+│   │   └── CartItemRepository.java      # Cart data access
+│   ├── entity/                          # JPA entities
+│   │   ├── User.java                    # User entity
+│   │   ├── Product.java                 # Product entity
+│   │   ├── Device.java                  # Device entity
+│   │   ├── Order.java                   # Order entity
+│   │   └── RefreshToken.java            # Refresh token entity
+│   ├── dto/                             # Data transfer objects
+│   │   ├── AuthRequest.java             # Login request
+│   │   ├── AuthResponse.java            # Authentication response
+│   │   ├── ProductDto.java              # Product data
+│   │   └── DeviceDto.java               # Device data
+│   └── util/                            # Utility classes
+│       └── JwtUtil.java                 # JWT token utilities
+├── src/main/resources/
+│   ├── application.properties           # Application configuration
+│   ├── application-prod.properties      # Production config
+│   └── db/migration/                    # Database migrations
+│       └── V1__Baseline.sql             # Initial schema
+└── pom.xml                              # Maven configuration
+```
 
+### Key Backend Components
+
+#### 1. Main Application Class
+```java
+@SpringBootApplication
+public class CustomoApplication {
 ```
 backend-java/
 ├── src/main/java/com/customo/backend/
